@@ -1,11 +1,19 @@
 <script setup lang="ts">
+import type { SelectMenuItem } from '@nuxt/ui'
 import type { CardPage, CardSummary } from '#shared/api/cards'
 import { FORMAT_SLUGS, type FormatSlug } from '#shared/rules'
+import { formatAvailability, type FilterFormat } from '~/utils/card-filters'
 import { FORMAT_LABELS } from '~/utils/deck-rules'
 import { FACTIONS, FACTION_SLUGS, type FactionSlug } from '~/utils/factions'
 
 interface PackList {
-  items: { slug: string; name: string; official: boolean; releaseOrder: number }[]
+  items: {
+    slug: string
+    name: string
+    official: boolean
+    releaseOrder: number
+    cycle: { source: string | null }
+  }[]
 }
 
 useSeoMeta({
@@ -23,28 +31,68 @@ const {
   query: { type: 'warlord', pageSize: 100, sort: 'name' },
 })
 const { data: packs } = useLazyFetch<PackList>('/api/v1/packs', { key: 'packs' })
+const { data: formats } = useLazyFetch<{ items: FilterFormat[] }>('/api/v1/formats', {
+  key: 'formats',
+})
 
 const format = ref<FormatSlug>('apoka')
-const pack = ref<string>('all')
+/** The packs ticked in the Pack filter; none means every pack in the format. */
+const selectedPacks = ref<string[]>([])
 const search = ref('')
 
 const formatItems = FORMAT_SLUGS.map((slug) => ({ label: FORMAT_LABELS[slug], value: slug }))
-const packItems = computed(() => [
-  { label: 'Every pack', value: 'all' },
-  ...[...(packs.value?.items ?? [])]
-    .sort((a, b) => a.releaseOrder - b.releaseOrder)
-    .map((p) => ({ label: p.name, value: p.slug })),
-])
-const officialPacks = computed(
-  () => new Set((packs.value?.items ?? []).filter((p) => p.official).map((p) => p.slug)),
+
+// The format decides which packs exist for this deck: FFG allows only the official packs,
+// Apoka and Anything Goes allow every pack (Apoka's bans are on cards, not packs). Until the
+// formats load, FFG falls back to the packs' own official flag.
+const packAllowed = computed<(pack: { slug: string; official: boolean }) => boolean>(() => {
+  const rules = formats.value?.items.find((f) => f.slug === format.value)
+  if (rules) {
+    const allowed = formatAvailability(rules).packAllowed
+    return (pack) => allowed(pack.slug)
+  }
+  return (pack) => format.value !== 'ffg' || pack.official
+})
+const legalPacks = computed(() =>
+  [...(packs.value?.items ?? [])]
+    .filter((p) => packAllowed.value(p))
+    .sort((a, b) => a.releaseOrder - b.releaseOrder),
 )
+const legalPackSlugs = computed(() => new Set(legalPacks.value.map((p) => p.slug)))
+
+/** The Pack options, grouped like the card filters: official FFG first, then each source. */
+const packItems = computed<SelectMenuItem[][]>(() => {
+  const official = legalPacks.value.filter((p) => p.official)
+  const sources = [
+    ...new Set(legalPacks.value.filter((p) => !p.official).map((p) => p.cycle.source ?? '')),
+  ]
+  const groups = [
+    { label: 'Official – Fantasy Flight Games', packs: official },
+    ...sources.map((source) => ({
+      label: source ? `Unofficial – ${source}` : 'Unofficial',
+      packs: legalPacks.value.filter((p) => !p.official && (p.cycle.source ?? '') === source),
+    })),
+  ].filter((g) => g.packs.length > 0)
+  return groups.map((g) => [
+    { type: 'label' as const, label: g.label },
+    ...g.packs.map((p) => ({ label: p.name, value: p.slug })),
+  ])
+})
+
+// A pack the new format does not allow is dropped from the selection.
+watch(legalPackSlugs, (legal) => {
+  if (!packs.value) return
+  const kept = selectedPacks.value.filter((slug) => legal.has(slug))
+  if (kept.length !== selectedPacks.value.length) selectedPacks.value = kept
+})
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
+  const chosen = new Set(selectedPacks.value)
   return (warlords.value?.items ?? []).filter(
     (w) =>
-      (pack.value === 'all' || w.pack.slug === pack.value) &&
-      (format.value !== 'ffg' || !packs.value || officialPacks.value.has(w.pack.slug)) &&
+      (chosen.size === 0 || chosen.has(w.pack.slug)) &&
+      (!packs.value || legalPackSlugs.value.has(w.pack.slug)) &&
       (!q || w.name.toLowerCase().includes(q)),
   )
 })
@@ -143,7 +191,17 @@ function factionColour(f: FactionSlug) {
         <USelect v-model="format" :items="formatItems" class="w-full" data-testid="picker-format" />
       </UFormField>
       <UFormField label="Pack" class="w-full sm:w-64">
-        <USelect v-model="pack" :items="packItems" class="w-full" />
+        <USelectMenu
+          v-model="selectedPacks"
+          :items="packItems"
+          value-key="value"
+          multiple
+          placeholder="Every pack"
+          :search-input="{ placeholder: 'Find a pack…' }"
+          :loading="!packs"
+          class="w-full"
+          data-testid="picker-pack"
+        />
       </UFormField>
       <p class="ms-auto font-mono text-sm tracking-wider text-toned uppercase" aria-live="polite">
         {{ filtered.length }} {{ filtered.length === 1 ? 'warlord' : 'warlords' }}
