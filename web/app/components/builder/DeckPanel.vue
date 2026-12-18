@@ -2,6 +2,7 @@
 import { DECK_TAGS, FACTION_NAMES, type DeckTag, type Faction } from '#shared/domain'
 import { FORMAT_SLUGS, type FormatSlug } from '#shared/rules'
 import { DECK_NAME_LIMIT } from '~/composables/useDeckBuilder'
+import { costLabel } from '~/utils/card-meta'
 import { DECK_SECTION_TYPES, FORMAT_LABELS, SECTION_LABELS, tagLabel } from '~/utils/deck-rules'
 
 /** The deck being built: settings, slots, the signature squad and the main-deck sections. */
@@ -214,7 +215,7 @@ function inc(slug: string) {
               :aria-label="builder.problemCards.value.get(line.card.slug)"
             />
           </span>
-          <span class="font-mono text-xs text-dimmed">{{ line.card.cost ?? '' }}</span>
+          <span class="font-mono text-xs text-dimmed">{{ costLabel(line.card) ?? '' }}</span>
           <span class="flex shrink-0 items-center gap-0.5">
             <UButton
               size="xs"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CardDetail } from '#shared/api/cards'
 import { FACTION_NAMES } from '#shared/domain'
-import { CARD_TYPE_LABELS, LOYALTY_LABELS, keywordLabel } from '~/utils/card-meta'
+import { CARD_TYPE_LABELS, LOYALTY_LABELS, costLabel, keywordLabel } from '~/utils/card-meta'
 import { cardImageUrl, type CardImageVariant } from '~/utils/card-images'
 import { rulesTextToPlain } from '~/utils/rules-text'
 import { unofficialTag } from '~/utils/card-filters'
@@ -56,7 +56,7 @@ const variants = computed(() => {
 const stats = computed(() =>
   (
     [
-      ['cost', c.value.cost],
+      ['cost', costLabel(c.value)],
       ['command', c.value.command],
       ['attack', c.value.attack],
       ['health', c.value.health],

@@ -128,6 +128,7 @@ export function loadSeedData(db: Db, data: SeedData): SeedSummary {
         isPledge: card.isPledge,
         unique: card.unique,
         cost: card.cost,
+        costIsX: card.costIsX ?? false,
         command: card.command,
         attack: card.attack,
         health: card.health,

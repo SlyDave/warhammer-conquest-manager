@@ -11,6 +11,7 @@ export function summary(overrides: Partial<CardSummary> = {}): CardSummary {
     loyalty: 'common',
     type: 'army',
     cost: 2,
+    costIsX: false,
     command: 1,
     attack: 2,
     health: 3,

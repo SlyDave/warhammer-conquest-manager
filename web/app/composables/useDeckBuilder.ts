@@ -123,6 +123,7 @@ function pickSummary(card: BuilderCard): BuilderCard {
     loyalty: card.loyalty,
     type: card.type,
     cost: card.cost,
+    costIsX: card.costIsX,
     command: card.command,
     attack: card.attack,
     health: card.health,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Deck } from '#shared/api/decks'
+import { costLabel } from '~/utils/card-meta'
 import { DECK_SECTION_TYPES, SECTION_LABELS } from '~/utils/deck-rules'
 
 /** A saved deck's cards, grouped by section, each name previewing its card. */
@@ -89,7 +90,9 @@ const count = (lines: Line[]) => lines.reduce((sum, l) => sum + l.quantity, 0)
             aria-label="Unique"
           />
           <BannedMarker v-if="line.card.banned && props.deck.format.slug === 'apoka'" compact />
-          <span class="ms-auto font-mono text-xs text-dimmed">{{ line.card.cost ?? '' }}</span>
+          <span class="ms-auto font-mono text-xs text-dimmed">{{
+            costLabel(line.card) ?? ''
+          }}</span>
         </li>
       </ul>
     </section>

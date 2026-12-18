@@ -1,0 +1,1 @@
+ALTER TABLE `cards` ADD `cost_is_x` integer DEFAULT false NOT NULL;

@@ -125,6 +125,7 @@ export function loadCardSummaries(db: Db, ids: readonly string[]): Map<string, C
       loyalty: card.loyalty,
       type: card.type,
       cost: card.cost,
+      costIsX: card.costIsX,
       command: card.command,
       attack: card.attack,
       health: card.health,

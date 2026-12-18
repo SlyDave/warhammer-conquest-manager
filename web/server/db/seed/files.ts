@@ -31,6 +31,8 @@ export const seedCard = z.object({
   type: z.enum(CARD_TYPES),
   isPledge: z.boolean(),
   cost: nullableInt,
+  /** Printed cost is X (Tzeentch's Firestorm); `cost` stays null. */
+  costIsX: z.boolean().optional(),
   command: nullableInt,
   attack: nullableInt,
   health: nullableInt,

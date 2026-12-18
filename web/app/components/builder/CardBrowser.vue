@@ -3,7 +3,7 @@ import type { CardFacets } from '#shared/api/cards'
 import type { LegalCard } from '#shared/api/decks'
 import type { CardType } from '#shared/domain'
 import type { z } from 'zod'
-import { CARD_TYPE_LABELS } from '~/utils/card-meta'
+import { CARD_TYPE_LABELS, costLabel } from '~/utils/card-meta'
 import {
   formatAvailability,
   restrictToFormat,
@@ -308,7 +308,9 @@ watch(
           <p class="truncate text-xs text-muted">
             {{ CARD_TYPE_LABELS[item.card.type] }}
             <template v-if="item.card.isPledge"> · Pledge</template>
-            <template v-if="item.card.cost !== null"> · Cost {{ item.card.cost }}</template>
+            <template v-if="costLabel(item.card) !== null">
+              · Cost {{ costLabel(item.card) }}</template
+            >
             <template v-if="item.card.traits.length">
               ·
               <template v-for="(trait, i) in item.card.traits" :key="trait"
