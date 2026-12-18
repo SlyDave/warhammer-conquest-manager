@@ -8,7 +8,7 @@ import {
   FACTION_NAMES,
   PACK_KIND_NAMES,
 } from '#shared/domain'
-import { CARD_TYPE_LABELS } from '~/utils/card-meta'
+import { CARD_TYPE_LABELS, costLabel } from '~/utils/card-meta'
 import { unofficialTag } from '~/utils/card-filters'
 import { copiesLabel, setPackCopies } from '~/utils/collection'
 
@@ -326,7 +326,9 @@ useSeoMeta({
                       : FACTION_NAMES[e.card.faction]
                   }}
                 </td>
-                <td class="py-1.5 text-right font-mono text-muted">{{ e.card.cost ?? '–' }}</td>
+                <td class="py-1.5 text-right font-mono text-muted">
+                  {{ costLabel(e.card) ?? '–' }}
+                </td>
               </tr>
             </tbody>
           </table>

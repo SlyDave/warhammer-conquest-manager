@@ -47,3 +47,8 @@ export const SORT_LABELS = {
   faction: 'Faction',
   release: 'Release',
 } as const
+
+/** A card's printed cost: `X` for variable-cost cards, otherwise the number (null when none). */
+export function costLabel(card: { cost: number | null; costIsX?: boolean }): number | 'X' | null {
+  return card.costIsX ? 'X' : card.cost
+}

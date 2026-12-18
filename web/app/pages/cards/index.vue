@@ -2,7 +2,7 @@
 import type { TableColumn } from '@nuxt/ui'
 import type { CardFacets, CardPage, CardSummary } from '#shared/api/cards'
 import { FACTION_NAMES } from '#shared/domain'
-import { CARD_TYPE_LABELS, SORT_LABELS } from '~/utils/card-meta'
+import { CARD_TYPE_LABELS, SORT_LABELS, costLabel } from '~/utils/card-meta'
 import type { FilterFormat, ReleaseCycle } from '~/utils/card-filters'
 import {
   PAGE_SIZE,
@@ -172,6 +172,8 @@ const columns: TableColumn<CardSummary>[] = [
   { id: 'pack', header: 'Pack' },
 ]
 const STAT_COLUMNS = ['cost', 'command', 'attack', 'health', 'shields'] as const
+const cellValue = (card: CardSummary, stat: (typeof STAT_COLUMNS)[number]) =>
+  stat === 'cost' ? costLabel(card) : card[stat]
 
 const title = computed(() => (state.value.q ? `Cards matching “${state.value.q}”` : 'Cards'))
 useSeoMeta({
@@ -422,8 +424,8 @@ useSeoMeta({
             <template v-for="stat in STAT_COLUMNS" :key="stat" #[`${stat}-cell`]="{ row }">
               <span
                 class="font-mono tabular-nums"
-                :class="row.original[stat] === null ? 'text-dimmed' : ''"
-                >{{ row.original[stat] ?? '–' }}</span
+                :class="cellValue(row.original, stat) === null ? 'text-dimmed' : ''"
+                >{{ cellValue(row.original, stat) ?? '–' }}</span
               >
             </template>
             <template #traits-cell="{ row }">

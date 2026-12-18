@@ -8,7 +8,7 @@ import {
   keywordHelp,
   traitHelp,
 } from '../../app/utils/keyword-glossary'
-import { keywordLabel } from '../../app/utils/card-meta'
+import { costLabel, keywordLabel } from '../../app/utils/card-meta'
 import { parseRulesText } from '../../app/utils/rules-text'
 
 interface SeedCard {
@@ -154,5 +154,13 @@ describe('trait tooltips', () => {
         }
       }
     }
+  })
+})
+
+describe('costLabel', () => {
+  it('shows X for a variable cost, otherwise the number', () => {
+    expect(costLabel({ cost: null, costIsX: true })).toBe('X')
+    expect(costLabel({ cost: 2, costIsX: false })).toBe(2)
+    expect(costLabel({ cost: null })).toBeNull()
   })
 })

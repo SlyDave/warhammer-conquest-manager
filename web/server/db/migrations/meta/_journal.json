@@ -50,6 +50,13 @@
       "when": 1796510807143,
       "tag": "0006_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797616362944,
+      "tag": "0007_cost_is_x",
+      "breakpoints": true
     }
   ]
 }

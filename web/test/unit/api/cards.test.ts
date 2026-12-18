@@ -50,6 +50,13 @@ describe('GET /api/v1/cards', () => {
     expect(warlord?.banned).toBe(false)
   })
 
+  it('marks a cost of X, which Tzeentch’s Firestorm prints, and leaves its number empty', async () => {
+    const firestorm = (await search('q=tzeentchs-firestorm')).items[0]
+    expect(firestorm).toMatchObject({ slug: 'tzeentchs-firestorm', cost: null, costIsX: true })
+    const scout = (await search('q=10th-company-scout')).items[0]
+    expect(scout).toMatchObject({ cost: 1, costIsX: false })
+  })
+
   it('searches names, slugs and traits with prefix matching', async () => {
     expect(slugs(await search('q=sicar'))).toContain('captain-cato-sicarius')
     expect(slugs(await search('q=Cato%20Sicarius'))[0]).toBe('captain-cato-sicarius')

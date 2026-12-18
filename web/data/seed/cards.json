@@ -30232,6 +30232,7 @@
     "type": "event",
     "isPledge": false,
     "cost": null,
+    "costIsX": true,
     "command": null,
     "attack": null,
     "health": null,

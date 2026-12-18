@@ -91,6 +91,8 @@ export const cards = sqliteTable(
     isPledge: integer('is_pledge', { mode: 'boolean' }).notNull().default(false),
     unique: integer('unique', { mode: 'boolean' }).notNull().default(false),
     cost: integer('cost'),
+    /** The printed cost is X (paid as the player chooses); `cost` is then null. */
+    costIsX: integer('cost_is_x', { mode: 'boolean' }).notNull().default(false),
     command: integer('command'),
     attack: integer('attack'),
     health: integer('health'),

@@ -43,6 +43,9 @@ export const CardSummary = component(
     loyalty: Loyalty,
     type: CardType,
     cost: z.number().int().nullable(),
+    costIsX: z
+      .boolean()
+      .describe('The printed cost is X (the player chooses how much to pay); `cost` is then null'),
     command: z.number().int().nullable(),
     attack: z.number().int().nullable(),
     health: z.number().int().nullable(),
